@@ -1,10 +1,9 @@
-// Senha única que protege o app. Troque definindo APP_SENHA nas variáveis de ambiente da Vercel
-// (sem isso vale a senha padrão "admin"). Não há cadastro de usuários.
+// Senha única que protege o app (fixa aqui no código). Não há cadastro de usuários.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const COOKIE = "lavra_sessao";
-const SENHA = process.env.APP_SENHA || "admin";
-const SEGREDO = process.env.APP_SEGREDO || `lavra:${SENHA}`;
+const SENHA = "admin";
+const SEGREDO = `lavra:${SENHA}`;
 
 // O cookie guarda só uma assinatura; trocar a senha invalida as sessões antigas.
 export const tokenValido = () => createHmac("sha256", SEGREDO).update("sessao-ok").digest("hex");
