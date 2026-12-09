@@ -4,6 +4,8 @@
 //   PUT  /api/blob?id=principal   grava o plano
 //   GET  /api/blob?status=1 diz se o banco está conectado
 
+import { autenticado } from "./_senha.js";
+
 // Aceita os nomes que a Vercel/Upstash criam, inclusive com prefixo personalizado (ex.: STORAGE_KV_REST_API_URL).
 const envKey = (re) => Object.keys(process.env).find((k) => re.test(k));
 const kUrl = envKey(/(^|_)KV_REST_API_URL$/) || envKey(/REDIS_REST_URL$/);
@@ -22,6 +24,7 @@ async function redis(cmd) {
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  if (!autenticado(req)) return res.status(401).json({ erro: "senha necessária" });
   if (req.query.status) {
     // só os nomes das variáveis relacionadas, nunca os valores
     const nomes = Object.keys(process.env).filter((k) => /KV|REDIS|UPSTASH/.test(k));
